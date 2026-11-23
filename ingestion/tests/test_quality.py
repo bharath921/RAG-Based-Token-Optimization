@@ -12,7 +12,6 @@ def test_pdf(pdf_path):
 
         for page_number, page in enumerate(doc, start=1):
             result = analyze_page(page)
-
             word_count = result["text_analysis"]["word_count"]
             coverage = result["coverage_ratio"]
             status = result["ocr_status"]
