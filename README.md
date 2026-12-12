@@ -6,7 +6,7 @@
 
 ## Windows setup
 
-Run these PowerShell commands from the repository root. The local CPU setup used Python 3.11 and separate Python environments for the main pipeline and PaddleOCR. Skip environment creation if they already exist.
+Run these PowerShell commands from the repository root. The local CPU setup used Python 3.11. Install [requirements.txt](requirements.txt) in the main environment and [requirements-paddle.txt](requirements-paddle.txt) in the worker environment. The two files pin different PyMuPDF versions to match the local setup. Skip environment creation if they already exist.
 
 ### Main pipeline
 
@@ -25,11 +25,11 @@ Skip this step for `--engine tesseract`. The commands below use the PaddlePaddle
 
 ```powershell
 py -3.11 -m venv paddle_test_env
-& .\paddle_test_env\Scripts\python.exe -m pip install PyMuPDF numpy paddlepaddle==3.2.0 paddleocr==3.7.0
+& .\paddle_test_env\Scripts\python.exe -m pip install -r requirements-paddle.txt
 & .\paddle_test_env\Scripts\python.exe -c "import cv2, paddle, paddleocr, pymupdf"
 ```
 
-The worker needs OpenCV (`cv2`). If it is missing, install `opencv-python` in the worker environment. Set `$env:PADDLE_PYTHON` to use a different interpreter. The first PaddleOCR run may download the document orientation model and the PP-OCRv6 small text detection and recognition models.
+The worker requirements include `opencv-contrib-python`, which provides `cv2`. Avoid installing a second OpenCV package in that environment. Set `$env:PADDLE_PYTHON` to use a different interpreter. The first PaddleOCR run may download the document orientation model and the PP-OCRv6 small text detection and recognition models.
 
 ## Run OCR
 

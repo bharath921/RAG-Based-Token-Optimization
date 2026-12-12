@@ -1,3 +1,7 @@
-PyMuPDF
-numpy
-pytesseract
+# Main ingestion environment (Python 3.11).
+# Install the Tesseract executable separately. See README.md.
+# For fast, both or paddle mode, also set up requirements-paddle.txt
+# in the separate paddle_test_env environment.
+PyMuPDF==2.1
+numpy==2.3.5
+pytesseract==0.3.13

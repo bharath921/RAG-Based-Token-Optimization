@@ -1,0 +1,8 @@
+# PaddleOCR CPU worker (Python 3.11). Install in paddle_test_env.
+PyMuPDF==2.2
+numpy==2.3.5
+paddlepaddle==3.2.0
+paddleocr==3.7.0
+paddlex[ocr-core]==3.7.2
+# Provides cv2 and matches PaddleX's OCR dependency.
+opencv-contrib-python==4.10.0.84
