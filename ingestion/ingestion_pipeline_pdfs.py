@@ -1,14 +1,20 @@
-
 from pathlib import Path
 
-from ingestion.pdf_loader import discover_pdfs, extract_pdf
+from typing import NamedTuple
+
+from ingestion.document_quality import analyze_document
+from ingestion.pdf_loader import load_pdf_paths
+
+
+class ExtractedPage(NamedTuple):
+    page_content: str
+    metadata: dict
 
 
 def ingest_dataset(dataset_path):
 
-    pdf_files = discover_pdfs(dataset_path)
+    pdf_files = load_pdf_paths(dataset_path)
 
-    # Step 2: Prepare storage
     all_documents = []
 
     successful_files = 0
@@ -20,7 +26,19 @@ def ingest_dataset(dataset_path):
     for pdf_path in pdf_files:
 
         try:
-            documents = extract_pdf(pdf_path)
+            documents = [
+                ExtractedPage(
+                    page["native_text"],
+                    {
+                        "source": str(pdf_path),
+                        "page": page["page"],
+                        "extraction_status": (
+                            "native_text" if page["native_text"] else "no_extractable_text"
+                        ),
+                    },
+                )
+                for page in analyze_document(pdf_path)
+            ]
 
             all_documents.extend(documents)
 
@@ -38,7 +56,6 @@ def ingest_dataset(dataset_path):
                 "error": str(error)
             })
 
-    # Step 4: Create ingestion report
     report = {
         "total_pdfs": len(pdf_files),
         "successful_files": successful_files,

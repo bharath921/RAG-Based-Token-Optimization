@@ -1,0 +1,76 @@
+{
+  "pdf_sha256": "c0a30737510443dd3195b1b45da8d40125868bc3b7c66d1e903b0168647deedb",
+  "page": 3,
+  "formulas": [
+    {
+      "label": "Example 3 continued — comparison of the iterated limits",
+      "latex": "\\lim_{x\\to2}\\left(\\lim_{y\\to3} f(x,y)\\right)=\\lim_{y\\to3}\\left(\\lim_{x\\to2}f(x,y)\\right)",
+      "status": "verified"
+    },
+    {
+      "label": "Example 4 — limit to evaluate",
+      "latex": "\\lim_{(x,y)\\to(0,0)}\\frac{xy}{y^2-x^2}",
+      "status": "verified"
+    },
+    {
+      "label": "Example 4 — along path I",
+      "latex": "\\lim_{x\\to0}\\left(\\lim_{y\\to0}\\frac{xy}{y^2-x^2}\\right)=\\lim_{x\\to0}\\frac{0}{0-x^2}=0",
+      "status": "verified"
+    },
+    {
+      "label": "Example 4 — along path II",
+      "latex": "\\lim_{y\\to0}\\left(\\lim_{x\\to0}\\frac{xy}{y^2-x^2}\\right)=\\lim_{y\\to0}0=0",
+      "status": "verified"
+    },
+    {
+      "label": "Example 4 — straight-line substitution",
+      "latex": "\\lim_{x\\to0}\\frac{x(mx)}{(mx)^2-x^2}=\\lim_{x\\to0}\\frac{mx^2}{x^2(m^2-1)}=\\lim_{x\\to0}\\frac{m}{m^2-1}",
+      "status": "verified"
+    },
+    {
+      "label": "Continuity exercise — piecewise function",
+      "latex": "f(x,y)=\\begin{cases}\\dfrac{2xy}{x^2+y^2},&(x,y)\\ne(0,0),\\\\0,&(x,y)=(0,0).\\end{cases}",
+      "status": "verified"
+    },
+    {
+      "label": "Continuity exercise — along path I",
+      "latex": "\\lim_{x\\to0}\\left(\\lim_{y\\to0}\\frac{2xy}{x^2+y^2}\\right)=\\lim_{x\\to0}\\frac{0}{x^2+0}=0",
+      "status": "verified"
+    },
+    {
+      "label": "Continuity exercise — along path II",
+      "latex": "\\lim_{y\\to0}\\left(\\lim_{x\\to0}\\frac{2xy}{x^2+y^2}\\right)=0",
+      "status": "verified"
+    },
+    {
+      "label": "Continuity exercise — equal iterated limits",
+      "latex": "\\lim_{x\\to0}\\left(\\lim_{y\\to0}\\frac{2xy}{x^2+y^2}\\right)=\\lim_{y\\to0}\\left(\\lim_{x\\to0}\\frac{2xy}{x^2+y^2}\\right)",
+      "status": "verified"
+    },
+    {
+      "label": "Continuity exercise — straight-line substitution",
+      "latex": "\\lim_{x\\to0}\\frac{2x(mx)}{x^2+(mx)^2}=\\lim_{x\\to0}\\frac{2mx^2}{x^2(1+m^2)}=\\frac{2m}{1+m^2}",
+      "status": "verified"
+    }
+  ],
+  "page_review": {
+    "verified_text": [
+      "Example 3 continued: The notes conclude that the limit exists at the given point.",
+      "Example 4: Evaluate the limit at (0,0).",
+      "Along path I",
+      "Along path II",
+      "Along the path y = mx",
+      "Discuss the continuity of a function.",
+      "The final visible words on the right are: “It is not unique, hence it is not”.",
+      "The legible fragment at the bottom of the left column reads “does not exist at (0,0)”."
+    ],
+    "remaining_issues": [
+      "The closing lines reach the scan edges. The start of the last line on the left is clipped, and the sentence on the right ends at “hence it is not”.",
+      "The simplified denominator for path II of 2xy/(x²+y²) shows 0 + y, but a superscript cannot be confirmed in the scan. The outer limit and the result 0 are legible."
+    ],
+    "math_corrections": [
+      "For xy/(y²−x²) along y=mx, the result m/(m²−1) applies only when m≠±1. Slopes m=0 and m=2 give 0 and 2/3, so the joint limit does not exist.",
+      "For 2xy/(x²+y²), the mathematically correct denominator after x→0 with y fixed and nonzero is y². Slopes m=0 and m=1 give 0 and 1, so the joint limit does not exist and the piecewise function is discontinuous at the origin."
+    ]
+  }
+}

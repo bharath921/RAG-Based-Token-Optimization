@@ -1,145 +1,151 @@
+import pymupdf
+
 
 def normalize_text(text):
-    """
-    Normalize whitespace in extracted PDF text.
-    """
-    normalized_text = " ".join(text.split())
-    return normalized_text
-
-
-def analyze_document(text):
-    """
-    Analyze the quality of extracted PDF text.
-    """
-    normalized_text = normalize_text(text)
-
-    character_count = len(normalized_text)
-    word_count = len(normalized_text.split())
-
-    if not normalized_text:
-        status = "empty"
-    elif word_count < 5:
-        status = "short"
-    else:
-        status = "usable"
-
-    return {
-        "normalized_text": normalized_text,
-        "character_count": character_count,
-        "word_count": word_count,
-        "status": status
-    }
-
-
-def inspect_images(page):
-    """
-    Inspect images referenced by a PDF page.
-    """
-    images = page.get_images(full=True)
-
-    image_details = []
-
-    for image in images:
-        xref = image[0]
-        width = image[2]
-        height = image[3]
-
-        image_details.append({
-            "xref": xref,
-            "width": width,
-            "height": height
-        })
-
-    return {
-        "image_count": len(images),
-        "image_details": image_details
-    }
+    return " ".join(text.split())
 
 
 def calculate_image_coverage(page):
-    """
-    Estimate the fraction of the page covered by images.
-    """
-    page_area = page.rect.get_area()
+    page_area = page.rect.width * page.rect.height
 
     if page_area <= 0:
         return 0.0
 
-    images = page.get_images(full=True)
-    total_image_area = 0
+    rectangles = []
 
-    for image in images:
-        xref = image[0]
-        rects = page.get_image_rects(xref)
+    for info in page.get_image_info():
+        rect = pymupdf.Rect(info["bbox"]) * page.rotation_matrix
+        rect &= page.rect
 
-        for rect in rects:
-            visible_rect = rect & page.rect
+        if not rect.is_empty:
+            rectangles.append(rect)
 
-            if not visible_rect.is_empty:
-                total_image_area += visible_rect.get_area()
+    if not rectangles:
+        return 0.0
 
-    coverage_ratio = total_image_area / page_area
-
-    return min(coverage_ratio, 1.0)
-
-
-def detect_ocr_need(word_count, coverage_ratio):
-    """
-    Classify a page using preliminary OCR detection rules.
-    """
-    if word_count == 0 and coverage_ratio > 0.80:
-        status = "ocr_candidate"
-
-    elif word_count > 0 and coverage_ratio > 0.80:
-        status = "needs_inspection"
-
-    elif word_count == 0:
-        status = "needs_inspection"
-
-    else:
-        status = "normal"
-
-    return status
-
-
-def analyze_page(page):
-    text = page.get_text()
-
-    text_result = analyze_document(text)
-    image_result = inspect_images(page)
-    coverage_ratio = calculate_image_coverage(page)
-
-    ocr_status = detect_ocr_need(
-        text_result["word_count"],
-        coverage_ratio
+    # Calculate the union of image rectangles so
+    # overlapping images are not counted twice.
+    x_positions = sorted(
+        {value for rect in rectangles for value in (rect.x0, rect.x1)}
     )
 
+    covered_area = 0.0
+
+    for left, right in zip(x_positions, x_positions[1:]):
+        intervals = []
+
+        for rect in rectangles:
+            if rect.x0 < right and rect.x1 > left:
+                intervals.append((rect.y0, rect.y1))
+
+        intervals.sort()
+        covered_height = 0.0
+        current_start = None
+        current_end = None
+
+        for start, end in intervals:
+            if current_start is None:
+                current_start, current_end = start, end
+            elif start <= current_end:
+                current_end = max(current_end, end)
+            else:
+                covered_height += current_end - current_start
+                current_start, current_end = start, end
+
+        if current_start is not None:
+            covered_height += current_end - current_start
+
+        covered_area += (right - left) * covered_height
+
+    return min(covered_area / page_area, 1.0)
+
+
+def analyze_page(page, *, preserve_layout=False):
+    text_page = page.get_textpage()
+    native_text = text_page.extractText().strip()
+    if not preserve_layout:
+        native_text = normalize_text(native_text)
+    word_count = len(native_text.split())
+    coverage = calculate_image_coverage(page)
+    blocks = [block for block in text_page.extractBLOCKS() if block[6] == 0]
+    native_blocks = []
+    if preserve_layout and not page.rect.is_empty:
+        for x0, y0, x1, y1, text, *_ in blocks:
+            rect = (pymupdf.Rect(x0, y0, x1, y1) * page.rotation_matrix) & page.rect
+            if not rect.is_empty and text.strip():
+                native_blocks.append({
+                    "text": text.strip(),
+                    "bbox": [
+                        round(rect.x0 / page.rect.width, 5), round(rect.y0 / page.rect.height, 5),
+                        round(rect.x1 / page.rect.width, 5), round(rect.y1 / page.rect.height, 5),
+                    ],
+                })
+    # Large upward jumps suggest separate columns or nonvisual PDF content order.
+    reading_order_risk = any(
+        current[1] + page.cropbox.height * 0.12 < previous[1]
+        for previous, current in zip(blocks, blocks[1:])
+    )
+    annotated = bool(page.first_annot or page.first_widget)
+
+    if word_count == 0 and coverage > 0:
+        page_type = "scanned_candidate"
+        needs_ocr = True
+
+    elif word_count == 0:
+        needs_ocr = bool(annotated or page.get_cdrawings())
+        page_type = "vector_candidate" if needs_ocr else "blank_or_vector"
+
+    elif coverage >= 0.75:
+        page_type = "image_heavy"
+        needs_ocr = True
+
+    elif coverage >= 0.35:
+        page_type = "hybrid_candidate"
+        needs_ocr = True
+
+    elif word_count < 20 and coverage > 0:
+        page_type = "short_text_with_image"
+        needs_ocr = True
+
+    elif coverage > 0:
+        page_type = "digital_with_image"
+        needs_ocr = True
+
+    elif annotated or "�" in native_text:
+        page_type = "annotated_candidate" if annotated else "suspect_text_layer"
+        needs_ocr = True
+
+    elif word_count < 20:
+        page_type = "digital_short"
+        needs_ocr = False
+
+    else:
+        page_type = "digital"
+        needs_ocr = False
+
     return {
-        "text_analysis": text_result,
-        "image_analysis": image_result,
-        "coverage_ratio": coverage_ratio,
-        "ocr_status": ocr_status
+        "page_type": page_type,
+        "needs_ocr": needs_ocr,
+        "native_text": native_text,
+        "native_word_count": word_count,
+        "native_blocks": native_blocks,
+        "reading_order_risk": reading_order_risk,
+        "image_coverage": round(coverage, 4)
     }
 
 
-if __name__ == "__main__":
-    import pymupdf
-
-    pdf_path = "datasets/pdfs/scanned/your_file.pdf"
+def analyze_document(pdf_path):
+    results = []
 
     with pymupdf.open(pdf_path) as doc:
-        page = doc[0]
+        if not doc.is_pdf:
+            raise ValueError(f"Not a PDF: {pdf_path}")
+        if doc.needs_pass:
+            raise ValueError(f"PDF is password-protected: {pdf_path}")
 
-        result = analyze_page(page)
+        for index, page in enumerate(doc):
+            result = analyze_page(page)
+            result["page"] = index + 1
+            results.append(result)
 
-        print("TEXT ANALYSIS")
-        print(result["text_analysis"])
-
-        print("\nIMAGE ANALYSIS")
-        print(result["image_analysis"])
-
-        print("\nIMAGE COVERAGE")
-        print(result["coverage_ratio"])
-
-        print("\nOCR STATUS")
-        print(result["ocr_status"])
+    return results

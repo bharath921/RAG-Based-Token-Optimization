@@ -1,101 +1,98 @@
-
-import json
+import os
 from pathlib import Path
-from io import BytesIO
 
-import pymupdf
+import numpy as np
 import pytesseract
-from PIL import Image
 
-from ingestion.document_quality import analyze_page
-
-
-pytesseract.pytesseract.tesseract_cmd = (
-    r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-)
+from ingestion.ocr_render import render_pixmap
 
 
-def process_page(page):
-    analysis = analyze_page(page)
-
-    result = {
-        "original_text": analysis["text_analysis"]["normalized_text"],
-        "ocr_text": None,
-        "ocr_status": analysis["ocr_status"],
-        "needs_review": analysis["ocr_status"] == "needs_inspection",
-        "ocr_error": None
-    }
-
-    print("Word count:", analysis["text_analysis"]["word_count"])
-    print("Image count:", analysis["image_analysis"]["image_count"])
-    print("Image coverage:", analysis["coverage_ratio"])
-    print("OCR status:", analysis["ocr_status"])
-
-    if analysis["ocr_status"] in ("ocr_candidate", "needs_inspection"):
-        print("Running OCR processing...")
-
-        try:
-            pix = page.get_pixmap(dpi=300)
-            image_bytes = pix.tobytes("png")
-
-            with Image.open(BytesIO(image_bytes)) as image:
-                ocr_text = pytesseract.image_to_string(
-                    image,
-                    config="--psm 3",
-                    timeout=30
-                )
-
-            result["ocr_text"] = ocr_text
-
-            if not ocr_text.strip():
-                result["needs_review"] = True
-
-        except Exception as error:
-            result["needs_review"] = True
-            result["ocr_error"] = str(error)
-            print("OCR failed:", error)
-
+def configure_tesseract():
+    executable = os.environ.get("TESSERACT_CMD")
+    if executable:
+        pytesseract.pytesseract.tesseract_cmd = executable
     else:
-        print("OCR not required.")
-
-    return result
-
-
-def save_results(results, output_path):
-    with open(output_path, "w", encoding="utf-8") as file:
-        json.dump(results, file, indent=4, ensure_ascii=False)
-
-    print("Results saved to:", output_path)
+        windows_install = Path("C:/Program Files/Tesseract-OCR/tesseract.exe")
+        pytesseract.pytesseract.tesseract_cmd = str(windows_install) if windows_install.is_file() else "tesseract"
+    return pytesseract.pytesseract.tesseract_cmd
 
 
-def process_document(pdf_path, output_path):
-    results = []
-
-    with pymupdf.open(pdf_path) as doc:
-        for page_number, page in enumerate(doc, start=1):
-            print("\nProcessing page:", page_number)
-
-            page_result = process_page(page)
-            page_result["page_number"] = page_number
-
-            results.append(page_result)
-
-            save_results(results, output_path)
-
-    return results
+def render_page(page, dpi=200, max_pixels=6_000_000):
+    pix = render_pixmap(page, dpi, max_pixels)
+    return np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, 3)
 
 
-if __name__ == "__main__":
-    pdf_path = "datasets/pdfs/scanned/DLD_1.pdf"
-    output_path = "scanned_results.json"
+def extract_tesseract(page, *, dpi=200, max_pixels=6_000_000, psm=3, timeout=60):
+    configure_tesseract()
+    pix = render_pixmap(page, dpi, max_pixels)
+    image = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, 3)
+    return recognize_image(image, pix.xres, psm, timeout)
 
-    if not Path(pdf_path).is_file():
-        raise FileNotFoundError(f"PDF not found: {pdf_path}")
 
-    results = process_document(pdf_path, output_path)
-
-    print("\nTotal pages processed:", len(results))
-    print(
-        "Pages requiring review:",
-        sum(result["needs_review"] for result in results)
+def recognize_image(image, dpi, psm, timeout):
+    height, width = image.shape[:2]
+    data = pytesseract.image_to_data(
+        image,
+        config=f"--psm {psm}",
+        output_type=pytesseract.Output.DICT,
+        timeout=timeout,
     )
+
+    scores = []
+    lines = []
+    words = []
+    current_line = []
+    current_key = None
+
+    for index, word in enumerate(data["text"]):
+        word = str(word).strip()
+
+        if not word:
+            continue
+
+        key = (
+            data["block_num"][index],
+            data["par_num"][index],
+            data["line_num"][index]
+        )
+
+        if current_key is not None and key != current_key:
+            lines.append(" ".join(current_line))
+            current_line = []
+
+        current_key = key
+        current_line.append(word)
+
+        score = float(data["conf"][index])
+
+        if score >= 0:
+            scores.append(score)
+        left, top = data["left"][index], data["top"][index]
+        words.append({
+            "text": word, "confidence": score if score >= 0 else None,
+            "bbox": [
+                round(left / width, 5), round(top / height, 5),
+                round((left + data["width"][index]) / width, 5),
+                round((top + data["height"][index]) / height, 5),
+            ],
+        })
+
+    if current_line:
+        lines.append(" ".join(current_line))
+
+    text = "\n".join(lines)
+
+    average_confidence = (
+        sum(scores) / len(scores)
+        if scores else None
+    )
+
+    return {
+        "engine": "tesseract",
+        "text": text,
+        "word_count": len(words),
+        "words": words,
+        "bbox_frame": "normalized_rendered_pdf",
+        "render_dpi": dpi,
+        "average_confidence": average_confidence
+    }
