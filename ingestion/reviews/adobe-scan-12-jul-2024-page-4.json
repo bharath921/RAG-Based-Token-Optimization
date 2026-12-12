@@ -1,0 +1,111 @@
+{
+  "pdf_sha256": "c0a30737510443dd3195b1b45da8d40125868bc3b7c66d1e903b0168647deedb",
+  "page": 4,
+  "formulas": [
+    {
+      "label": "Continuity limit",
+      "latex": "\\lim_{(x,y)\\to(0,0)}\\frac{x^2}{\\sqrt{x^2+y^2}}=f(0,0)",
+      "status": "verified"
+    },
+    {
+      "label": "First partial derivative with respect to x",
+      "latex": "\\frac{\\partial f}{\\partial x}=\\lim_{h\\to0}\\frac{f(x+h,y)-f(x,y)}{h}",
+      "status": "verified"
+    },
+    {
+      "label": "First partial derivative with respect to y",
+      "latex": "\\frac{\\partial f}{\\partial y}=\\lim_{h\\to0}\\frac{f(x,y+k)-f(x,y)}{h}",
+      "status": "verified",
+      "note": "Transcribed as written. The numerator uses k, while the limit and denominator both use h."
+    },
+    {
+      "label": "Mixed-partial equality",
+      "latex": "\\frac{\\partial^2u}{\\partial x\\,\\partial y}=\\frac{\\partial^2u}{\\partial y\\,\\partial x}",
+      "status": "verified"
+    },
+    {
+      "label": "Polynomial",
+      "latex": "u=x^3+y^3-3axy",
+      "status": "verified"
+    },
+    {
+      "label": "Partial derivative of the polynomial with respect to y",
+      "latex": "\\frac{\\partial u}{\\partial y}=3y^2-3ax",
+      "status": "verified"
+    },
+    {
+      "label": "Along path I",
+      "latex": "\\lim_{x\\to0}\\left(\\lim_{y\\to0}\\frac{x^2}{\\sqrt{x^2+y^2}}\\right)=\\lim_{x\\to0}\\frac{x^2}{\\sqrt{x^2+0}}=\\lim_{x\\to0}\\frac{x^2}{x}=0",
+      "status": "verified",
+      "note": "The scan writes x after simplifying the square root."
+    },
+    {
+      "label": "Along path II",
+      "latex": "\\lim_{y\\to0}\\left(\\lim_{x\\to0}\\frac{x^2}{\\sqrt{x^2+y^2}}\\right)=\\lim_{y\\to0}\\frac{0}{\\sqrt{0+y^2}}=0",
+      "status": "verified"
+    },
+    {
+      "label": "Equality of the iterated limits",
+      "latex": "\\lim_{x\\to0}\\left(\\lim_{y\\to0}\\frac{x^2}{\\sqrt{x^2+y^2}}\\right)=\\lim_{y\\to0}\\left(\\lim_{x\\to0}\\frac{x^2}{\\sqrt{x^2+y^2}}\\right)",
+      "status": "verified"
+    },
+    {
+      "label": "Visible steps along y = mx",
+      "latex": "\\begin{aligned}\\lim_{y\\to mx}\\frac{x^2}{\\sqrt{x^2+y^2}}&\\\\\\Rightarrow\\lim_{y\\to mx}\\frac{x^2}{\\sqrt{x^2(m^2+1)}}&\\\\\\Rightarrow\\lim_{x\\to0}\\frac{x^2}{x\\sqrt{m^2+1}}&\\end{aligned}",
+      "status": "verified",
+      "note": "The crossed-out limit subscript is omitted. The next line is clipped."
+    },
+    {
+      "label": "Visible steps along y = mx squared",
+      "latex": "\\begin{aligned}\\lim_{y\\to mx^2}\\frac{x^2}{\\sqrt{x^2+y^2}}&\\\\\\lim_{x\\to0}\\frac{x^2}{\\sqrt{x^2+m^2x^4}}&\\\\\\Rightarrow\\lim_{x\\to0}\\frac{x^2}{\\sqrt{x^2(1+m^2x^2)}}&\\end{aligned}",
+      "status": "verified",
+      "note": "The last visible line reaches the bottom edge and is omitted."
+    },
+    {
+      "label": "Mixed second partial of f",
+      "latex": "\\frac{\\partial^2 f}{\\partial x\\,\\partial y}=\\frac{\\partial}{\\partial x}\\left(\\frac{\\partial f}{\\partial y}\\right)",
+      "status": "verified"
+    },
+    {
+      "label": "Second y partial of f",
+      "latex": "\\frac{\\partial^2 f}{\\partial y^2}=\\frac{\\partial}{\\partial y}\\left(\\frac{\\partial f}{\\partial y}\\right)",
+      "status": "verified"
+    },
+    {
+      "label": "Substitution before differentiating u with respect to y",
+      "latex": "\\frac{\\partial u}{\\partial y}=\\frac{\\partial}{\\partial y}(x^3+y^3-3axy)",
+      "status": "verified"
+    },
+    {
+      "label": "Visible zero branch of the opening function",
+      "latex": "f(0,0)=0",
+      "status": "verified",
+      "note": "The value 0 and its condition (x,y)=(0,0) are clear even though the first branch is clipped."
+    }
+  ],
+  "page_review": {
+    "verified_text": [
+      "Sol: Along path I",
+      "Along path II",
+      "Along the path y = mx",
+      "Along the path y = mx²",
+      "∴ It is continuous",
+      "Partial Differentiation",
+      "Let f = f(x,y) be a function in two variable.",
+      "Verify that … if …",
+      "Differentiate u partially with respect to y.",
+      "Again differentiating partially with respect to x."
+    ],
+    "remaining_issues": [
+      "The first branch of the opening function definition is clipped along the top edge. The standalone limit fragment at the far left is also incomplete.",
+      "The next y = mx step is clipped at the bottom. The final visible y = mx² line has a small mark before x² that cannot be confirmed as a minus sign.",
+      "The opening mixed-partial solution has an f-shaped mark between ∂ and u in the inner numerator. It is unclear whether the author intended it or crossed it out.",
+      "The final line calls for another derivative with respect to x. The result and the right-hand-side calculation are outside the visible page."
+    ],
+    "math_corrections": [
+      "The first y-partial definition should use one increment consistently, for example h in the numerator, the denominator, and the limit. The verified transcription preserves the written k/h mismatch.",
+      "For real x, √(x²)=|x|. The source writes x in the path calculations. The joint limit of x²/√(x²+y²) is 0 because its magnitude is at most |x| away from the origin.",
+      "For u=x³+y³−3axy, both mixed partials are −3a. This is a mathematical check of the worked exercise; the result is outside the visible scan."
+    ]
+  }
+}

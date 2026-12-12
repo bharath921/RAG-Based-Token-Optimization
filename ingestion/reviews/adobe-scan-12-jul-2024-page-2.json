@@ -1,0 +1,84 @@
+{
+  "pdf_sha256": "c0a30737510443dd3195b1b45da8d40125868bc3b7c66d1e903b0168647deedb",
+  "page": 2,
+  "formulas": [
+    {
+      "label": "Continuity test equality",
+      "latex": "\\lim_{(x,y)\\to(a,b)} f(x,y)=f(a,b)",
+      "status": "verified"
+    },
+    {
+      "label": "Example 1 — limit to evaluate",
+      "latex": "\\lim_{(x,y)\\to(0,0)}(x^2+y^2)",
+      "status": "verified"
+    },
+    {
+      "label": "Example 1 — along path I",
+      "latex": "\\lim_{x\\to0}\\left(\\lim_{y\\to0}(x^2+y^2)\\right)=\\lim_{x\\to0}(x^2+0)=0",
+      "status": "verified"
+    },
+    {
+      "label": "Example 1 — along path II",
+      "latex": "\\lim_{y\\to0}\\left(\\lim_{x\\to0}(x^2+y^2)\\right)=\\lim_{y\\to0}(0+y^2)=\\lim_{y\\to0}y^2=0",
+      "status": "verified"
+    },
+    {
+      "label": "Example 1 — legible straight-line steps",
+      "latex": "\\lim_{x\\to0}\\left(x^2+(mx)^2\\right)=\\lim_{x\\to0}x^2(1+m^2)=0",
+      "status": "verified"
+    },
+    {
+      "label": "Example 2 — given function",
+      "latex": "f(x,y)=\\frac{y^2-x^2}{x^2+y^2}",
+      "status": "verified"
+    },
+    {
+      "label": "Example 2 — along path I",
+      "latex": "\\lim_{x\\to0}\\left(\\lim_{y\\to0}\\frac{y^2-x^2}{x^2+y^2}\\right)=\\lim_{x\\to0}\\frac{-x^2}{x^2}=-1",
+      "status": "verified"
+    },
+    {
+      "label": "Example 2 — along path II",
+      "latex": "\\lim_{y\\to0}\\left(\\lim_{x\\to0}\\frac{y^2-x^2}{x^2+y^2}\\right)=\\lim_{y\\to0}\\frac{y^2}{y^2}=1",
+      "status": "verified"
+    },
+    {
+      "label": "Example 2 — unequal iterated limits",
+      "latex": "\\lim_{x\\to0}\\left(\\lim_{y\\to0}f(x,y)\\right)\\ne\\lim_{y\\to0}\\left(\\lim_{x\\to0}f(x,y)\\right)",
+      "status": "verified"
+    },
+    {
+      "label": "Example 3 — limit to evaluate",
+      "latex": "\\lim_{(x,y)\\to(2,3)}\\frac{x^2+y^3}{2x^2y}",
+      "status": "verified"
+    },
+    {
+      "label": "Example 3 — along path I",
+      "latex": "\\lim_{x\\to2}\\left(\\lim_{y\\to3}\\frac{x^2+y^3}{2x^2y}\\right)=\\lim_{x\\to2}\\frac{x^2+3^3}{2x^2(3)}=\\lim_{x\\to2}\\frac{x^2+27}{6x^2}=\\frac{4+27}{6(4)}=\\frac{31}{24}",
+      "status": "verified"
+    },
+    {
+      "label": "Example 3 — along path II",
+      "latex": "\\lim_{y\\to3}\\left(\\lim_{x\\to2}\\frac{x^2+y^3}{2x^2y}\\right)=\\lim_{y\\to3}\\frac{2^2+y^3}{2(2^2)y}=\\lim_{y\\to3}\\frac{4+y^3}{8y}=\\frac{4+27}{8(3)}=\\frac{31}{24}",
+      "status": "verified"
+    }
+  ],
+  "page_review": {
+    "verified_text": [
+      "Test for continuity at a point (a,b)",
+      "f(a,b) should be well defined.",
+      "The limit must exist, be unique, and be the same along the paths.",
+      "The limit equals the value of f at (a,b).",
+      "Example 1: Evaluate the limit at (0,0). The notes conclude that the limit exists, is unique, and the function is continuous.",
+      "Example 2: Given f(x,y), verify the limit of f at (0,0).",
+      "Example 3: Evaluate the limit as x → 2 and y → 3.",
+      "The last visible words in the left column read “and it exists”."
+    ],
+    "remaining_issues": [
+      "The first straight-line substitution in example 1 has an overwritten limit subscript. The later x → 0 line is clear and is already transcribed."
+    ],
+    "math_corrections": [
+      "Example 1 has joint limit 0 because x²+y² is continuous at (0,0). In example 3, the denominator at (2,3) is 24, so continuity gives the joint limit 31/24. Agreement of the iterated limits alone does not justify either result."
+    ]
+  }
+}

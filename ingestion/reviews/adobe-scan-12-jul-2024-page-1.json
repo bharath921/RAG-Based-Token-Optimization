@@ -1,0 +1,50 @@
+{
+  "pdf_sha256": "c0a30737510443dd3195b1b45da8d40125868bc3b7c66d1e903b0168647deedb",
+  "page": 1,
+  "formulas": [
+    {
+      "label": "Limit of a function of two variables",
+      "latex": "\\lim_{(x,y)\\to(a,b)} f(x,y)=\\ell",
+      "status": "verified"
+    },
+    {
+      "label": "Path 1 order",
+      "latex": "x\\to a,\\quad y\\to b",
+      "status": "verified"
+    },
+    {
+      "label": "Path 2 order",
+      "latex": "y\\to b,\\quad x\\to a",
+      "status": "verified"
+    },
+    {
+      "label": "Additional paths at the origin",
+      "latex": "a=0,\\quad b=0,\\quad y=mx\\ \\text{or}\\ y=mx^2",
+      "status": "verified"
+    },
+    {
+      "label": "Continuity at a point",
+      "latex": "\\lim_{(x,y)\\to(a,b)} f(x,y)=f(a,b)",
+      "status": "verified"
+    }
+  ],
+  "page_review": {
+    "verified_text": [
+      "Unit 1 — Functions of several variables",
+      "Limit of a function",
+      "Let f(x,y) be a function in two variables x and y. The number ℓ is said to be the limit of f(x,y) at (a,b) if the displayed limit equals ℓ.",
+      "Method of Eliminating Limit (heading as written)",
+      "Evaluate the limit along x → a, y → b, and then along y → b, x → a.",
+      "The notes say that if the limit values along paths 1 and 2 are the same, the limit exists.",
+      "If a = 0 and b = 0, evaluate along y = mx or y = mx².",
+      "Continuity of a function",
+      "A function f(x,y) is continuous at (a,b) if the limit equals the value of the function there."
+    ],
+    "remaining_issues": [
+      "Faint marks below the final continuity sentence are still unreadable and are omitted."
+    ],
+    "math_corrections": [
+      "Agreement of the two iterated limits does not establish the joint limit. Different path limits rule out a joint limit. To prove existence, use a joint-limit argument."
+    ]
+  }
+}

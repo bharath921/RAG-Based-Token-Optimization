@@ -9,3 +9,10 @@ __pycache__/
 .ipynb_checkpoints/
 datasets/
 test.py
+paddle_test_env/
+
+# Local OCR reports, page checkpoints and comparison exports
+/outputs/
+/multi_page_ocr.json
+/ocr_comparison_page6.json
+/paddle_page6_results.json
